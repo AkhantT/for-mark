@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>a little quiz ♡</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #faf9f7;
+    color: #1a1a1a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+  }
+  .page {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2.5rem 1.5rem;
+    max-width: 480px;
+    width: 100%;
+    min-height: 100vh;
+  }
+  .page.active { display: flex; }
+
+  h1 { font-size: 22px; font-weight: 500; margin-bottom: 0.75rem; letter-spacing: -0.01em; }
+  .sub { font-size: 14px; color: #888; line-height: 1.7; margin-bottom: 2.5rem; }
+  .q-label { font-size: 11px; color: #bbb; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 1rem; }
+  .question { font-size: 17px; font-weight: 400; line-height: 1.65; max-width: 340px; margin-bottom: 0.4rem; }
+  .question-note { font-size: 12px; color: #aaa; margin-bottom: 0; }
+
+  .progress { display: flex; gap: 7px; margin-bottom: 2.5rem; }
+  .dot { width: 5px; height: 5px; border-radius: 50%; background: #ddd; transition: background 0.3s; }
+  .dot.active { background: #999; }
+  .dot.done { background: #1a1a1a; }
+
+  /* blanks */
+  .blanks { display: flex; gap: 10px; justify-content: center; margin: 1.8rem 0 1.2rem; flex-wrap: wrap; }
+  .blank {
+    width: 30px; height: 40px;
+    border-bottom: 1.5px solid #ccc;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 500;
+    transition: border-color 0.2s;
+  }
+  .blank.filled { border-color: #888; }
+
+  /* keyboard */
+  .keyboard { display: flex; flex-direction: column; gap: 6px; margin-top: 0.5rem; }
+  .kb-row { display: flex; gap: 5px; justify-content: center; }
+  .key {
+    width: 30px; height: 34px;
+    border: 1px solid #e5e5e5;
+    border-radius: 6px;
+    background: #fff;
+    color: #1a1a1a;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.1s, transform 0.1s;
+  }
+  .key:hover { background: #f2f2f2; }
+  .key:active { transform: scale(0.93); }
+  .key.del { width: 46px; font-size: 11px; }
+
+  /* multiple choice */
+  .mc-options { display: flex; flex-direction: column; gap: 9px; margin-top: 1.8rem; width: 100%; max-width: 300px; }
+  .mc-btn {
+    padding: 12px 18px;
+    border: 1px solid #e5e5e5;
+    border-radius: 8px;
+    background: #fff;
+    color: #1a1a1a;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.15s, border-color 0.15s;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .mc-btn:hover { background: #f7f6f4; border-color: #d0d0d0; }
+  .mc-label { font-size: 12px; color: #bbb; min-width: 12px; }
+
+  /* numpad */
+  .numpad { display: grid; grid-template-columns: repeat(3, 52px); gap: 7px; margin-top: 1.8rem; }
+  .num-key {
+    height: 44px;
+    border: 1px solid #e5e5e5;
+    border-radius: 8px;
+    background: #fff;
+    color: #1a1a1a;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background 0.1s, transform 0.1s;
+  }
+  .num-key:hover { background: #f2f2f2; }
+  .num-key:active { transform: scale(0.93); }
+  .num-key:disabled { visibility: hidden; }
+
+  /* error */
+  .error-msg { font-size: 12px; color: #c0392b; margin-top: 0.9rem; min-height: 16px; letter-spacing: 0.01em; }
+
+  /* next button */
+  .next-btn {
+    margin-top: 2.5rem;
+    padding: 11px 28px;
+    border: 1px solid #d8d8d8;
+    border-radius: 8px;
+    background: transparent;
+    color: #1a1a1a;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    display: inline-flex; align-items: center; gap: 8px;
+    transition: background 0.15s;
+    letter-spacing: 0.01em;
+  }
+  .next-btn:hover { background: #f2f2f2; }
+
+  /* final */
+  .final-link {
+    font-size: 24px;
+    font-weight: 400;
+    color: #1a1a1a;
+    text-decoration: none;
+    border-bottom: 1px solid #ccc;
+    padding-bottom: 3px;
+    transition: opacity 0.2s;
+    letter-spacing: -0.01em;
+  }
+  .final-link:hover { opacity: 0.5; }
+</style>
+</head>
+<body>
+
+<!-- Page 0: Intro -->
+<div id="pg0" class="page active">
+  <h1>a little quiz for you ♡</h1>
+  <p class="sub">write the word that comes to mind<br>or answer the question</p>
+  <button class="next-btn" onclick="go(1)">begin →</button>
+</div>
+
+<!-- Page 1: Q1 -->
+<div id="pg1" class="page">
+  <div class="progress" id="prog1"></div>
+  <p class="q-label">question 01</p>
+  <p class="question">Oh oh oh oh oh. Try everything</p>
+  <p class="question-note" style="margin-bottom:0; margin-top:4px;">(first time I met you in person)</p>
+  <div class="blanks" id="blanks1"></div>
+  <div class="keyboard">
+    <div class="kb-row" id="kb-r1"></div>
+    <div class="kb-row" id="kb-r2"></div>
+    <div class="kb-row" id="kb-r3"></div>
+  </div>
+  <p class="error-msg" id="err1"></p>
+</div>
+
+<!-- Page 2: Q2 -->
+<div id="pg2" class="page">
+  <div class="progress" id="prog2"></div>
+  <p class="q-label">question 02</p>
+  <p class="question">I think I've told you before,<br>so what is "I love you" in Burmese?</p>
+  <div class="mc-options">
+    <button class="mc-btn" onclick="checkMC('a')"><span class="mc-label">a</span> chit tal</button>
+    <button class="mc-btn" onclick="checkMC('b')"><span class="mc-label">b</span> hote tal</button>
+    <button class="mc-btn" onclick="checkMC('c')"><span class="mc-label">c</span> kaung tal</button>
+  </div>
+  <p class="error-msg" id="err2"></p>
+</div>
+
+<!-- Page 3: Q3 -->
+<div id="pg3" class="page">
+  <div class="progress" id="prog3"></div>
+  <p class="q-label">question 03</p>
+  <p class="question">And last, how many months have we been dating?</p>
+  <div class="blanks" id="blanks3"></div>
+  <div class="numpad" id="numpad"></div>
+  <p class="error-msg" id="err3"></p>
+</div>
+
+<!-- Page 4: Final -->
+<div id="pg4" class="page">
+  <a class="final-link" href="https://docs.google.com/document/d/1mxofIHIlbjordAgTy8OTDrL2TkWwt01H2B4qV-TQzkQ/edit?tab=t.0" target="_blank">Click me ♡</a>
+</div>
+
+<script>
+const ROWS = [
+  ['q','w','e','r','t','y','u','i','o','p'],
+  ['a','s','d','f','g','h','j','k','l'],
+  ['z','x','c','v','b','n','m','⌫']
+];
+const Q1_ANS = 'zootopia';
+const Q1_LEN = 8;
+const Q3_ANS = '6';
+const Q3_LEN = 1;
+let q1input = [];
+let q3input = [];
+
+function buildProgress(id, current) {
+  const el = document.getElementById(id);
+  for (let i = 1; i <= 3; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i < current ? ' done' : i === current ? ' active' : '');
+    el.appendChild(d);
+  }
+}
+buildProgress('prog1', 1);
+buildProgress('prog2', 2);
+buildProgress('prog3', 3);
+
+function buildBlanks(id, len) {
+  const c = document.getElementById(id);
+  for (let i = 0; i < len; i++) {
+    const b = document.createElement('div');
+    b.className = 'blank';
+    b.id = id + '_b' + i;
+    c.appendChild(b);
+  }
+}
+buildBlanks('blanks1', Q1_LEN);
+buildBlanks('blanks3', Q3_LEN);
+
+function renderBlanks(prefix, arr, len) {
+  for (let i = 0; i < len; i++) {
+    const el = document.getElementById(prefix + '_b' + i);
+    el.textContent = arr[i] || '';
+    el.className = 'blank' + (arr[i] ? ' filled' : '');
+  }
+}
+
+ROWS.forEach((row, ri) => {
+  const rowEl = document.getElementById('kb-r' + (ri + 1));
+  row.forEach(ch => {
+    const btn = document.createElement('button');
+    btn.className = 'key' + (ch === '⌫' ? ' del' : '');
+    btn.textContent = ch;
+    btn.onclick = () => handleKey1(ch);
+    rowEl.appendChild(btn);
+  });
+});
+
+function handleKey1(ch) {
+  if (ch === '⌫') {
+    if (q1input.length > 0) q1input.pop();
+  } else {
+    if (q1input.length < Q1_LEN) q1input.push(ch);
+  }
+  renderBlanks('blanks1', q1input, Q1_LEN);
+  document.getElementById('err1').textContent = '';
+  if (q1input.length === Q1_LEN) {
+    if (q1input.join('') === Q1_ANS) {
+      setTimeout(() => go(2), 400);
+    } else {
+      document.getElementById('err1').textContent = 'not quite — try again';
+      setTimeout(() => { q1input = []; renderBlanks('blanks1', q1input, Q1_LEN); }, 900);
+    }
+  }
+}
+
+const numpadEl = document.getElementById('numpad');
+[1,2,3,4,5,6,7,8,9,'⌫',0,''].forEach(n => {
+  const btn = document.createElement('button');
+  btn.className = 'num-key';
+  btn.textContent = n === '' ? '' : String(n);
+  if (n === '') { btn.disabled = true; }
+  else { btn.onclick = () => handleKey3(String(n)); }
+  numpadEl.appendChild(btn);
+});
+
+function handleKey3(ch) {
+  if (ch === '⌫') {
+    if (q3input.length > 0) q3input.pop();
+  } else {
+    if (q3input.length < Q3_LEN) q3input.push(ch);
+  }
+  renderBlanks('blanks3', q3input, Q3_LEN);
+  document.getElementById('err3').textContent = '';
+  if (q3input.length === Q3_LEN) {
+    if (q3input.join('') === Q3_ANS) {
+      setTimeout(() => go(4), 400);
+    } else {
+      document.getElementById('err3').textContent = 'not quite — try again';
+      setTimeout(() => { q3input = []; renderBlanks('blanks3', q3input, Q3_LEN); }, 900);
+    }
+  }
+}
+
+function checkMC(choice) {
+  if (choice === 'a') {
+    go(3);
+  } else {
+    document.getElementById('err2').textContent = 'not quite — try again';
+    setTimeout(() => { document.getElementById('err2').textContent = ''; }, 1200);
+  }
+}
+
+function go(n) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('pg' + n).classList.add('active');
+}
+</script>
+</body>
+</html>
